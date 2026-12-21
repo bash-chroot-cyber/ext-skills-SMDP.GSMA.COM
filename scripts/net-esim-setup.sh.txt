@@ -1,1 +1,142 @@
 99a062928c746f22c5d194a943a4401ff9cae965601fb48d3764015099c875e12581a6681ef4416fa1af2b14b878c8a1bb3aa64ea86960835447f9bd8f914a5a2577f87a46b99a6408e5a0a2c87a1aa0a023ebb5092b74e1119e4fc1729b89004ce1185f43c46523a0c4d4538bd454fd0874afa51b37c63793e9abb1623be871a80a5aadf2c2b8194b90a8d83fdb74c9e3d6a19d1428f3349978bac489f4ccdf945d1a68b78fa3c8a931984d2435136704c8bc04e9781e7b8b45eb2a058a562879730d73fa1f138454cff13f1969a3795ab5440c3c72d3826cbbc80fb4a16d0740f3862c570bcf7b5007502b758b625672136994a4a1bee71816a329b69c7779e093f5d9a5ecc4a73ff6114a62cf917a736110167ecb3ff254205d048c794955a36cb782a334884084aeb4bc8329217c0993c0434f6d69abb296a0c2732fe66101c64975577a0026b8539042125af8589de8c1daab3d4bf4711c24bf6517af0fd21b0da410a3823ef756116c5a4d346641798c6673fa90b7a01e6b96c46d35c62c266f893b742b121e9c9137c9d5223b43223437c27a2a9aa450a4a594a552631ec4876f5a8269b4f9b48866175745223a3a17edc3a5ade82d413205c8eb1b3149755e076b63392660923fbb2cce229983af7a96c49784989a959e50a7db62cf8cdb70338ca4251924c39b3479994b4035039e5933f9740ef511a976c06888c275df627ff2a6b9f0dc349014b42ae715e7e8313d6cacfae1492178a80cbacffe3746ce529e42b5345139640da7bca3f32817521baebc5455968deeba707ea6116a66b824a1c484c75967955e78b310ab76265ae92bbe64a11c1637e80071707986b63c9826c0b7274039704ab533c4cfe4007c31f4b8fdea047c8b6d1226cee0346f97139edf5696bac7bf9bc69a0eb0cb19d7b547bc0085ac44da50b20eb0a706f9c2809bc6011b27c09b85ddab6f9c554bf6fb728c682907778ae39c857daa5202b26fcfc340b8dc9f2f0cc0935ac9e661a46aa2644057383fc1371ec215c8226292958481fc3782805d405c5fb14167ce82a358c781e78b1f5a4098b2202734b63db3e804afcb5113b39292464c0bfa379a7589a9b33ae52b0417233ccad3404e2b7f3ea1028d46a8a02657a4893966834f77504acfec0dbf64a7c1b17a1b590280c2a377ea2446c9cd8a9bbdcdb1cdf1ea873f221f0391153d452f8f516515e02cb0a601242c11f8e3656e580e64e4715e41120454bbb58c711c83b436924f3e87206f74569d989757d3cd0d267cadf98283458e3c840b8bd92d1548821d205ea2bba77b1cc8c52369a8cb0f3a058b81d35cb74488f0e9591049b3114377bdb58fae2797a7d903ea47b3a7d0825af40ee8fc8d90d1079410bd07ea8d4bf608c3c99ff8ecb10e7b627ed67e508a0785f66d0a240617060b5f007c5964a0d6980213c9bbf3da2a87550753336bdb0cb7c78580ecda4894d85664cb29ad83497c77171f8310b20390bdc24dce66acdf9711ede1bb8e24461c83b7dea594e9463123b2c8135734c812c33a6b87e651a723e377eb6b7cf19436f7e2cb6d8a8224fcc85a6628fd308e2373426d92805b65231b4371f39879eee82c44e80b3472757296656f4253454a22c04599b14aa9b65b522fc7644a94668e2b479077c36830c5c9278e65c707f0e736544bccad822a9e665d0da74840b73b0926773f8828fb0289c5181ecd080ed9b62210834e04d438027b57b01b0f35e888be14213fd7cb3e157f9ed51d89d5180c2c1b9b38866199813cd0200f2683e7837486a5ce3e552038b3610f5822a895832f112b0eacb484689b6b25ce7f629cb1276350e8cfab6b4483a1b560538f36f5ce8b23a3fcd80dc2e630d22bcc8fb5a361e10424e6ab81d31abf00877fb657fe9388fa337aa14258b737696bc8b682fb9872f8cd93c16121a604becbc4722c18508ac7bc817361f3a820f63d685717a14b4694b047744b86e4a85ea73852ff663913273c6e199145a57041b2bc061485079a4015d1cb1d265399fbcb41f3c392caabb93093f34894ea0a27ef533528e473859ab4f6416a1ef549bb5a2ba6d83ce9f1629fb58686510c52998a57366c1714705cab1d21bb56434a3b2d2a5f2a389553d66c175507b6dc96196cb3f4ca381e9927e89a5777e26f67dfe2fa2b60d8201fb2f660328a1944b99c336fd435b06883005a79c4
+
+
+LPA:1$SMDP.GSMA.COM$04386-AGYFT-A74Y8-3F815
+
+#!/usr/bin/env bash
+# ==============================================================================
+# Script Name: /usr/local/bin/net-esim-setup.sh
+# Description: Network readiness check and GSMA SGP.22 eSIM provisioning script
+#              supporting lpac (AT/PC/SC) with Quectel AT command fallback.
+# Usage:       sudo /usr/local/bin/net-esim-setup.sh \
+#                [SM-DP+_ADDRESS] [MATCHING_ID] [APN]
+# ==============================================================================
+set -euo pipefail
+
+# --- Configuration (overridable via environment variables or positional args) ---
+SMDP_SERVER="${1:-${SMDP_SERVER:-}}"
+MATCHING_ID="${2:-${MATCHING_ID:-}}"
+APN="${3:-${APN:-globaldata}}"
+
+MODEM_PORT="${MODEM_PORT:-/dev/ttyUSB2}"
+MODEM_BAUD="${MODEM_BAUD:-115200}"
+LPAC_APDU="${LPAC_APDU:-at}"
+WAIT_NET_TIMEOUT="${WAIT_NET_TIMEOUT:-60}"
+LOG_FILE="${LOG_FILE:-/var/log/net-esim-setup.log}"
+
+# --- Logging ---
+log() {
+  local level="$1"; shift
+  local msg="[$(date +'%Y-%m-%d %H:%M:%S')] [${level}] $*"
+  echo "${msg}" | tee -a "${LOG_FILE}" 2>/dev/null || echo "${msg}"
+}
+
+die() {
+  log "ERROR" "$*" >&2
+  exit 1
+}
+
+# --- Root & Argument Checks ---
+if [[ "${EUID}" -ne 0 ]]; then
+  die "This script must be run as root (use sudo)."
+fi
+
+if [[ -z "${SMDP_SERVER}" || -z "${MATCHING_ID}" ]]; then
+  echo "Usage: sudo $0 <SM-DP+_ADDRESS> <MATCHING_ID> [APN]"
+  echo "Example: sudo $0 smdp.gsma.com 04386-AGYFT-A74Y8-3F815 globaldata"
+  exit 1
+fi
+
+# Strip accidental protocol prefixes from SM-DP+ address
+SMDP_SERVER="${SMDP_SERVER#https://}"
+SMDP_SERVER="${SMDP_SERVER#http://}"
+
+if [[ ! -c "${MODEM_PORT}" ]]; then
+  die "Modem serial port '${MODEM_PORT}' not found. Check USB enumeration (ls /dev/ttyUSB*)."
+fi
+
+# --- Step 1: Wait for WAN/Internet Connectivity (Required for SM-DP+ TLS) ---
+wait_for_network() {
+  log "INFO" "Checking internet connectivity to reach SM-DP+ server (${SMDP_SERVER})..."
+  local elapsed=0
+  while (( elapsed < WAIT_NET_TIMEOUT )); do
+    if getent hosts "${SMDP_SERVER}" >/dev/null 2>&1; then
+      log "INFO" "DNS resolution successful for ${SMDP_SERVER}."
+      return 0
+    fi
+    sleep 2
+    elapsed=$((elapsed + 2))
+  done
+  die "Timed out after ${WAIT_NET_TIMEOUT}s waiting to resolve ${SMDP_SERVER}. Ensure WAN/Wi-Fi is up."
+}
+
+# --- Step 2: Provision via lpac (Preferred SGP.22 Method) ---
+provision_with_lpac() {
+  export LPAC_APDU
+  export LPAC_AT_PORT="${MODEM_PORT}"
+  export LPAC_AT_BAUD="${MODEM_BAUD}"
+
+  log "INFO" "Querying eUICC chip info via lpac..."
+  lpac chip info || die "Failed to communicate with eUICC over ${MODEM_PORT}."
+
+  log "INFO" "Downloading profile from SM-DP+ (${SMDP_SERVER})..."
+  # Note: Pass -s and -m separately to avoid Bash '$$' expansion bugs
+  lpac profile download -s "${SMDP_SERVER}" -m "${MATCHING_ID}"
+
+  log "INFO" "Locating newly installed profile ICCID..."
+  local target_iccid
+  target_iccid="$(lpac profile list | grep -oE '[0-9]{19,20}' | tail -n 1 || true)"
+  if [[ -z "${target_iccid}" ]]; then
+    die "Could not detect an ICCID after download. Check 'lpac profile list' manually."
+  fi
+
+  log "INFO" "Enabling profile ICCID: ${target_iccid}..."
+  lpac profile enable "${target_iccid}"
+
+  log "INFO" "Flushing pending SM-DP+ notifications..."
+  lpac notification process --all || log "WARN" "Notification flush returned non-zero status."
+}
+
+# --- Step 3: Fallback Provisioning via Quectel AT Commands ---
+provision_with_at() {
+  log "INFO" "lpac not found. Falling back to Quectel AT provisioning on ${MODEM_PORT}..."
+  stty -F "${MODEM_PORT}" "${MODEM_BAUD}" raw -echo -echoe -echok
+  exec 3<>"${MODEM_PORT}"
+
+  send_at() {
+    local cmd="$1"
+    local timeout="${2:-5}"
+    log "INFO" "AT > ${cmd}"
+    printf '%s\r\n' "${cmd}" >&3
+    while IFS= read -t "${timeout}" -r -u 3 line; do
+      line="${line%$'\r'}"
+      [[ -z "${line}" ]] && continue
+      log "INFO" "AT < ${line}"
+      if [[ "${line}" =~ ^(OK|ERROR|\+CME\ ERROR:|\+CMS\ ERROR:) ]]; then
+        break
+      fi
+    done
+  }
+
+  send_at 'AT' 3
+  send_at 'AT+CFUN=1' 5
+  send_at "AT+CGDCONT=1,\"IPV4V6\",\"${APN}\"" 5
+  send_at "AT+QESIM=\"def_svr_addr\",\"${SMDP_SERVER}\"" 5
+  send_at "AT+QESIM=\"matching_id\",\"${MATCHING_ID}\"" 5
+  send_at 'AT+QESIM="download"' 30
+
+  exec 3>&-
+  exec 3<&-
+}
+
+# --- Main Execution ---
+log "INFO" "Starting net-esim-setup.sh (SM-DP+: ${SMDP_SERVER}, APN: ${APN})"
+wait_for_network
+
+if command -v lpac >/dev/null 2>&1; then
+  provision_with_lpac
+else
+  provision_with_at
+fi
+
+log "INFO" "eSIM setup sequence completed successfully."
